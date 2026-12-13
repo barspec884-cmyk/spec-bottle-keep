@@ -1,1 +1,17 @@
-
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" },
+    { "src": "manifest.webmanifest", "use": "@vercel/static" },
+    { "src": "icon.svg", "use": "@vercel/static" },
+    { "src": "*.png", "use": "@vercel/static" },
+    { "src": "keeps.js", "use": "@vercel/node" },
+    { "src": "login.js", "use": "@vercel/node" },
+    { "src": "photo.js", "use": "@vercel/node" },
+    { "src": "settings.js", "use": "@vercel/node" },
+    { "src": "health.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/(keeps|login|photo|settings|health)", "dest": "/$1.js" }
+  ]
+}
