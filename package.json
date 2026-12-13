@@ -1,0 +1,6 @@
+{
+  "name": "spec-bottle-keep",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
