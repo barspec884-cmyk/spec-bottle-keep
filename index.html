@@ -2,536 +2,497 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ボトルキープ台帳</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#2a1a0c">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPEC 使い切りカレンダー</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<meta name="theme-color" content="#090909">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ボトルキープ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="使い切り">
+<meta name="robots" content="noindex">
+<script>
+/* ▼▼▼ Google Apps Script の「ウェブアプリのURL」 ▼▼▼ */
+const API_URL = "https://script.google.com/macros/s/AKfycbxA-MpW5yXaD-M4MHSxpNXRg_8fPBv7CnUx0ejFHrNFdUwcJZoSIgiXJUvXwHYEGDb6/exec";
+/* ▲▲▲ ▲▲▲ */
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f6f4f0;--panel:#ffffff;--line:#e2dccf;--ink:#1f1a14;--mute:#6b6255;--gold:#D8B56A;--gtxt:#94701f;--amber:#C67A22;--red:#c8412b}
+:root{color-scheme:dark;--bg:#090909;--panel:#141210;--line:#2a2520;--ink:#f1ebe0;--mute:#a59a8a;--gold:#D8B56A;--amber:#C67A22;--red:#E0564B;--yel:#E9C93F;--ok:#8fb38a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 14px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.hide{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 12px}
+h1,h2{font-family:Fraunces,"Noto Sans JP",serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1d1a16;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select{width:100%;min-height:44px;background:#0f0d0b;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.pri{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:#ffffff;border-bottom:1px solid var(--line);padding:22px 0 18px}
-header .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{color:var(--gtxt);font-size:13px;letter-spacing:.04em}
-h1{font-family:Fraunces,"Noto Sans JP",serif;font-weight:700;font-size:clamp(28px,6vw,40px);line-height:1.05;margin:4px 0 0}
-#addBtn{background:var(--gold);color:#1a1206;border:0;font-weight:700;padding:0 20px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding-block:12px}
+header h1{font-size:clamp(22px,5vw,34px);color:var(--gold)}
+#sync{font-size:12px;color:var(--mute)}
+#sync.bad{color:var(--red)}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 </style>
 <header><div class="wrap">
-  <div><div class="brand">Bar SPEC · スタッフ用</div><h1>ボトルキープ台帳</h1></div>
-  <button id="addBtn" type="button">＋ 新しいキープ</button>
+  <h1>SPEC 使い切りカレンダー</h1>
+  <div>
+    <div class="legend"><span><i style="background:var(--red)"></i>3日以内・期限切れ</span><span><i style="background:var(--yel)"></i>10日以内</span></div>
+    <div id="sync">接続中…</div>
+  </div>
 </div></header>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 12px;max-width:720px}
-.stat{text-align:left;padding:12px 14px;min-height:76px}
-.stat b{display:block;font-family:Fraunces,serif;font-size:30px;line-height:1.1}
+.cal{padding:4px 0 18px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calhead h2{font-size:24px}
+.calhead .nav{display:flex;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+.dow.su{color:#e08a7f}.dow.sa{color:#8fb0e0}
+.day{min-height:96px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;text-align:start;display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:flex-start;overflow:hidden}
+.day.out{opacity:.35}
+.day.past{background:#0f0e0c}
+.day.today{border:2px solid var(--gold)}
+.day .d{font-size:13px;line-height:1.2;padding:0 2px}
+.day.today .d{color:var(--gold);font-weight:700}
+.chip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.3;border-radius:4px;padding:1px 4px;word-break:break-all;background:#3a332b;color:var(--ink)}
+.chip.r{background:var(--red);color:#fff}
+.chip.y{background:var(--yel);color:#2a2104}
+.more{font-size:12px;color:var(--mute);padding:0 3px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
+@media(max-width:520px){.day{min-height:84px;padding:2px}.chip{font-size:11px;padding:1px 2px;letter-spacing:-.02em}}
+</style>
+<section class="cal"><div class="wrap">
+  <div class="calhead">
+    <h2 id="mTitle"></h2>
+    <div class="nav">
+      <button id="prev" aria-label="前の月">‹</button>
+      <button id="thisM">今月</button>
+      <button id="next" aria-label="次の月">›</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="hint">日付をタップすると、その日を期限日にして登録できます</p>
+</div></section>
+
+<style>
+.alert{padding:10px 0 18px;border-top:1px solid var(--line)}
+.alert h2{font-size:24px;margin:14px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:Fraunces,serif;font-size:32px;line-height:1}
 .stat span{font-size:13px;color:var(--mute)}
-.stat.on{border-color:var(--gold)}
-#sNear b{color:var(--amber)}#sOver b{color:var(--red)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.tools input,.tools select{min-height:44px;font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
-#q{flex:1 1 220px}
-#note{font-size:13px;color:var(--mute);margin:0 0 10px}
+.stat.x b,.stat.r b{color:var(--red)}.stat.y b{color:var(--yel)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:10px 12px}
+.item.r{border-left-color:var(--red)}.item.y{border-left-color:var(--yel)}
+.days{font-family:Fraunces,serif;font-size:22px;text-align:center;width:62px;line-height:1.05}
+.days small{display:block;font-family:"Noto Sans JP";font-size:11px;color:var(--mute)}
+.item.r .days{color:var(--red)}.item.y .days{color:var(--yel)}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:11px;font-weight:500;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;border:1px solid var(--line);color:var(--mute)}
+.tag.op{border-color:var(--amber);color:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.acts button{min-height:40px;padding:0 10px;font-size:14px}
+.acts .use{border-color:var(--ok);color:var(--ok)}
+.acts .waste{border-color:var(--red);color:var(--red)}
+.acts .open{border-color:var(--gold);color:var(--gold)}
+.empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+@media(max-width:560px){.item{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1}.acts button{flex:1}}
 </style>
-<style>
-.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:#fff}
-.tabs a{flex:none;padding:12px 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
-.tabs a.on{color:var(--ink);border-color:var(--gold)}
-.sec h2{font-family:Fraunces,"Noto Sans JP",serif;font-size:24px;margin:18px 0 4px}
-.lead{color:var(--mute);font-size:14px;margin:0 0 12px}
-.pbtn{background:var(--gold);color:#1a1206;border:0;font-weight:700}
-.pick{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
-.pick input{width:22px;height:22px;flex:none;accent-color:var(--amber)}
-.pick small{color:var(--mute)}
-.plist{display:grid;gap:8px;margin-bottom:30px}
-@media(min-width:900px){.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<nav class="tabs wrap" aria-label="画面の切り替え"><a href="#ledger" data-t="ledger">台帳</a><a href="#tags" data-t="tags">ボトルタグ</a><a href="#notice" data-t="notice">期限のお知らせ</a></nav>
-<main class="wrap">
-  <p id="note">読み込み中…</p>
-  <section id="vledger" class="sec">
+<section class="alert"><div class="wrap">
+  <h2>注意（10日以内に期限）</h2>
   <div class="stats">
-    <button class="stat on" id="sAll" data-f="keep" type="button"><b id="nAll">–</b><span>キープ中の本数</span></button>
-    <div class="stat" style="border:1px solid var(--line);border-radius:10px;background:var(--panel)"><b id="nCust">–</b><span>お客様</span></div>
-    <button class="stat" id="sNear" data-f="near" type="button"><b id="nNear">–</b><span>期限30日以内</span></button>
-    <button class="stat" id="sOver" data-f="over" type="button"><b id="nOver">–</b><span>期限切れ</span></button>
+    <div class="stat x"><b id="cX">0</b><span>期限切れ</span></div>
+    <div class="stat r"><b id="cR">0</b><span>3日以内</span></div>
+    <div class="stat y"><b id="cY">0</b><span>4〜10日</span></div>
   </div>
-  <div class="tools">
-    <input id="q" type="search" placeholder="お名前・よみ・会社名・銘柄・カード番号で検索" aria-label="検索">
-    <select id="locF" aria-label="置き場所で絞り込み"><option value="">置き場所：すべて</option></select>
-    <select id="sortF" aria-label="並び順"><option value="exp">期限が近い順</option><option value="kana">よみがな順</option><option value="co">会社名順</option><option value="visit">最近来店した順</option></select>
-    <select id="stF" aria-label="表示"><option value="keep">キープ中だけ</option><option value="done">飲み切り・終了</option><option value="all">すべて</option></select>
-    <button id="csvBtn" type="button">CSVで保存</button>
+  <div class="list" id="soon"></div>
+</div></section>
+
+<style>
+.all,.rec{padding:10px 0 18px;border-top:1px solid var(--line)}
+.all h2,.rec h2{font-size:22px;margin:14px 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button{min-height:38px;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--gold);color:#1a1307;border-color:var(--gold)}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;margin-top:10px}
+.track{height:14px;background:#221e19;border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px}
+.big{font-family:Fraunces,serif;font-size:38px;color:var(--gold);line-height:1}
+.hist{margin-top:12px;font-size:14px;color:var(--mute)}
+.hist div{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+footer{color:var(--mute);font-size:12px;padding:16px 0 90px;border-top:1px solid var(--line)}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:52px;border-radius:26px;font-size:16px;padding:0 18px;z-index:5}
+.addp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.addp button{min-height:38px;font-size:14px}
+.picks.tidy button.mine::after{content:" ✕";color:var(--red)}
+.picks button.mine{border-style:dashed}
+</style>
+<section class="all"><div class="wrap">
+  <h2>登録中のすべて</h2>
+  <div class="filters" id="filters"></div>
+  <div class="list" id="allList"></div>
+</div></section>
+
+<section class="rec"><div class="wrap">
+  <h2>今月の記録</h2>
+  <div class="bars">
+    <div><span class="big" id="lossRate">—</span> <span style="color:var(--mute);font-size:14px">今月のロス率（廃棄 ÷ 使い切り＋廃棄）</span></div>
+    <div id="recBars"></div>
   </div>
+  <div class="hist" id="hist"></div>
+</div></section>
+
+<footer><div class="wrap">赤＝期限まで3日以内（または期限切れ）、黄＝10日以内。開封後の目安がある物は、開封した日から数えた期限で表示します。</div></footer>
+<button class="pri" id="fab">＋ 今日の日付で登録</button>
 
 <style>
-#list{display:grid;gap:10px;padding-bottom:40px}
-@media(min-width:900px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}.empty{grid-column:1/-1}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-.cnt{font-size:13px;color:var(--gtxt);font-weight:700;white-space:nowrap}
-.bots{display:grid;gap:8px;margin-top:8px}
-.bot{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
-.bot.over{background:#fff7f5;border-color:#e8a597}.bot.near{background:#fffaf2;border-color:#e9c48f}.bot.done{opacity:.55}
-.bot .ph{width:52px;height:66px}.bot .badge{display:inline-block;margin-top:2px}.bot button{min-height:40px;font-size:14px}
-.card.over{border-color:#e8a597}.card.near{border-color:#e9c48f}
-.ph{width:76px;height:96px;border-radius:10px;background:#f1ede6;object-fit:cover;display:grid;place-items:center;border:1px solid var(--line)}
-.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.nm{font-weight:700;font-size:17px}
-.cn{color:var(--mute);font-size:13px;margin-left:6px;font-weight:400}
-.kn{font-size:12px;color:var(--mute);line-height:1.2}.co{font-size:14px}
-.br{color:var(--gtxt);font-weight:500}
-.badge{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-.badge.over{background:var(--red);color:#fff;border:0;font-weight:700}
-.badge.near{background:var(--amber);color:#1a1206;border:0;font-weight:700}
-.badge.done{color:var(--mute)}
-.meta{font-size:13px;color:var(--mute);display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px}
-.memo{font-size:14px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
-.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.acts button{min-height:40px;font-size:14px}
-.empty{text-align:center;color:var(--mute);padding:40px 10px;border:1px dashed var(--line);border-radius:14px}
+#sheet{position:fixed;inset:0;background:#000b;z-index:8;display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#sheet{align-items:center}.sheet{border-radius:18px}}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.shead h2{font-size:24px;color:var(--gold)}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.picks button{min-height:42px;font-size:15px}
+.picks button[aria-pressed=true]{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:700}
+.picks.juice button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1a1307}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two label,.one label{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:12px}
+.err{color:var(--red);font-size:13px;min-height:1.4em;margin:8px 0 0}
+.sbtns{display:flex;gap:8px;margin-top:14px}
+.sbtns .pri{flex:1}
+#dayItems{display:grid;gap:8px;margin-bottom:6px}
+#dayItems:empty{display:none}
+.divider{border:0;border-top:1px solid var(--line);margin:14px 0 4px}
 </style>
-  <div id="list"></div>
-  </section>
+<div id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div class="shead"><h2 id="sTitle"></h2><button id="sClose" aria-label="閉じる">✕</button></div>
+    <div id="dayItems"></div>
+    <hr class="divider" id="dayDiv">
+    <form id="f" novalidate>
+      <div class="lbl">① カテゴリ</div>
+      <div class="picks" id="pCat"></div>
+      <div id="juiceBox" hidden>
+        <div class="lbl" id="pickLbl">② 品名をタップ</div>
+        <div class="picks juice" id="pJuice"></div>
+      </div>
+      <div class="one"><label><span id="nameLbl">② 品名</span><input id="fName" placeholder="例：ライム、生クリーム"></label></div>
+      <div class="addp" id="addBox" hidden>
+        <button type="button" id="addPreset">＋ この品名をボタンに追加</button>
+        <button type="button" id="tidy" aria-pressed="false">ボタンを整理</button>
+      </div>
+      <div class="two">
+        <label>期限日（ラベルの日付）<input type="date" id="fExp"></label>
+        <label>数量<input id="fQty" placeholder="例：2本、500ml"></label>
+        <label>保管場所<select id="fPlace"></select></label>
+        <label>開封後の目安<select id="fOpenDays"></select></label>
+        <label>開封日（まだなら空欄）<input type="date" id="fOpened"></label>
+        <label>登録した人<input id="fBy" placeholder="名前（覚えます）"></label>
+      </div>
+      <div class="one"><label>メモ<input id="fMemo" placeholder="例：おすすめに出す"></label></div>
+      <p class="err" id="fErr"></p>
+      <div class="sbtns">
+        <button type="button" id="fDelete" hidden style="color:var(--red)">削除</button>
+        <button class="pri" id="fSubmit">登録する</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <style>
-.tag{width:91mm;height:55mm;background:#fff;color:#111;border:1px dashed #999;padding:4mm 5mm 4mm 12mm;position:relative;font-family:"Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-.tag .hole{position:absolute;left:4mm;top:50%;width:5mm;height:5mm;margin-top:-2.5mm;border:.3mm solid #999;border-radius:50%}
-.tag .tb{display:flex;justify-content:space-between;font-size:7.5pt;letter-spacing:.06em;color:#7a5a1a}
-.tag .tb b{font-family:Fraunces,serif;font-size:10pt;letter-spacing:0;color:#111}
-.tag .tk{font-size:7pt;color:#555;margin-top:2mm}
-.tag .tn{font-size:16pt;font-weight:700;line-height:1.15}
-.tag .tc{font-size:8pt;color:#333}
-.tag .tbr{font-size:10.5pt;font-weight:500;margin-top:1.5mm;border-top:.2mm solid #ccc;padding-top:1.5mm}
-.tag .tf{margin-top:auto;display:flex;justify-content:space-between;font-size:7pt;color:#444;gap:2mm}
-#tagPrev{background:#e9e5de;border-radius:12px;padding:16px;overflow-x:auto;margin-bottom:12px}
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;z-index:10}
+#login[hidden]{display:none}
+#login form{display:grid;gap:12px;max-width:340px;width:100%}
+#login h1{font-size:28px;color:var(--gold)}
+#login label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+#loginErr{color:var(--red);font-size:14px;margin:0;min-height:1.5em}
+#cfm{position:fixed;inset:0;background:#000b;z-index:9;display:grid;place-items:center;padding:16px}
+#cfm[hidden]{display:none}
+#cfm>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:380px;width:100%}
+#cfm p{margin:0 0 14px}
+#cfm .row{display:flex;gap:8px;justify-content:flex-end}
 </style>
-  <section id="vtags" class="sec hide">
-    <h2>ボトルタグを作る</h2>
-    <p class="lead">タグを作るお客様を選んで「タグを保存」を押すと、A4に10枚並んだ印刷用ファイルができます。開くと印刷画面が出るので、点線で切ってお使いください。タグには期限の日付ではなく「最終ご来店から3か月」と入れています（来店で期限が延びるため）。</p>
-    <div class="tools">
-      <select id="tagF" aria-label="タグの対象"><option value="new">まだタグを作っていない</option><option value="all">キープ中すべて</option></select>
-      <button id="tagAll" type="button">表示中をすべて選ぶ</button>
-      <button id="tagNone" type="button">選択を外す</button>
-      <button id="tagSave" class="pbtn" type="button">タグを保存（0枚）</button>
-    </div>
-    <div id="tagPrev"><div class="tag"><span class="hole"></span><div class="tb"><b>Bar SPEC</b><span>BOTTLE KEEP</span></div><div class="tk">やまだ たろう</div><div class="tn">山田 太郎 様</div><div class="tc">〇〇商事</div><div class="tbr">山崎 12年</div><div class="tf"><span>No.0123</span><span>開封 2026/12/13</span><span>期限：最終ご来店から3か月</span></div></div></div>
-    <p class="lead" id="tagPrevNote">見本（選んだお客様の1枚目がここに出ます）</p>
-    <div id="tagList" class="plist"></div>
-  </section>
-
-<style>
-.nrow{display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.nrow.over{border-color:#e8a597}.nrow.near{border-color:#e9c48f}
-.nrow .em{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.nrow .acts{margin-top:4px}
-#mailBox{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:14px}
-#mailBox textarea,#mailBox input,#tpl textarea,#tpl input{width:100%;font-size:16px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:4px}
-#mailBox textarea{min-height:200px}
-#tpl{margin-bottom:14px}#tpl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
-#tpl textarea{min-height:220px}
-</style>
-  <section id="vnotice" class="sec hide">
-    <h2>期限のお知らせ</h2>
-    <p class="lead">期限切れと30日以内のボトルを、お客様ごとにまとめて期限の近い順に並べています。2本以上ある方は、1通のメールにまとめて書かれます。「文面を作る」を押すと、宛先・件名・本文ができるので、コピーしてお店のメールから送ってください。送ったら「送った」を押すと記録が残ります。</p>
-    <details id="tpl"><summary>お知らせの文面を編集する</summary>
-      <label>件名<input id="tSub"></label>
-      <label>本文 <small>（{お名前} {ボトル一覧} は自動で置き換わります。{ボトル一覧} には銘柄と期限が1本1行で入ります）</small><textarea id="tBody"></textarea></label>
-      <div class="acts"><button id="tSave" class="pbtn" type="button">文面を保存</button><button id="tReset" type="button">最初の文面に戻す</button></div>
-    </details>
-    <div id="mailBox" class="hide">
-      <div class="top"><b id="mbTitle"></b><button id="mbClose" type="button">閉じる</button></div>
-      <label>宛先<input id="mbTo" readonly></label>
-      <div class="acts"><button type="button" data-cp="mbTo">宛先をコピー</button></div>
-      <label>件名<input id="mbSub" readonly></label>
-      <div class="acts"><button type="button" data-cp="mbSub">件名をコピー</button></div>
-      <label>本文<textarea id="mbBody" readonly></textarea></label>
-      <div class="acts"><button type="button" data-cp="mbBody">本文をコピー</button><a id="mbLink" href="#" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none">メールアプリで開く</a></div>
-    </div>
-    <div class="tools"><select id="nF" aria-label="お知らせの対象"><option value="todo">まだ送っていない</option><option value="all">すべて</option></select></div>
-    <div id="nList" class="plist"></div>
-  </section>
-</main>
-<footer class="wrap" style="padding:24px 16px 40px;text-align:center"><button id="logout" type="button" style="min-height:36px;font-size:13px;color:var(--mute);background:none;border:0;text-decoration:underline">この端末からログアウト</button></footer>
-
-<style>
-#dlg{position:fixed;inset:0;background:rgba(30,25,18,.45);display:grid;place-items:end center;z-index:10;padding:0}
-#form{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 16px 24px}
-@media(min-width:700px){#dlg{place-items:center}#form{border-radius:18px}}
-#form h2{font-family:Fraunces,"Noto Sans JP",serif;margin:0 0 12px;font-size:24px}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
-label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
-textarea{min-height:80px;resize:vertical}
-.hint{font-size:13px;color:var(--gtxt);margin:-4px 0 12px}
-.req{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;vertical-align:1px}
-.opt{display:inline-block;color:var(--mute);border:1px solid var(--line);font-size:11px;padding:0 6px;border-radius:999px;margin-left:4px;vertical-align:1px}
-label.need input{border:2px solid #e9c48f;background:#fffdf7}
-.bad{border-color:var(--red)!important;background:#fff5f3!important}
-#fErr{color:var(--red);font-weight:500;font-size:14px;min-height:1.4em;margin:6px 0 0;white-space:pre-wrap}
-#prev{width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:6px;background:#f1ede6}
-.fbtns{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
-#save{background:var(--gold);color:#1a1206;border:0;font-weight:700;padding:0 24px}
-#del.armed{background:var(--red);color:#fff;border:0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f1a14;color:#fff;border:1px solid var(--gold);padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw}
-</style>
-<div id="dlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="fT">
-  <form id="form" novalidate>
-    <h2 id="fT">新しいキープ</h2>
-    <div class="row">
-      <label class="need">お名前<span class="req">必須</span><input id="fName" autocomplete="off" required placeholder="例：山田 太郎"></label>
-      <label>よみがな<span class="opt">任意</span><input id="fKana" autocomplete="off" placeholder="例：やまだ たろう"></label>
-    </div>
-    <div class="row">
-      <label>会社名<span class="opt">任意</span><input id="fCo" autocomplete="off" placeholder="例：〇〇商事"></label>
-      <label>カード番号<span class="opt">任意</span><input id="fCard" inputmode="numeric" autocomplete="off" placeholder="例：0123"></label>
-    </div>
-    <label>メールアドレス<span class="opt">任意</span><input id="fMail" type="email" inputmode="email" autocomplete="off" placeholder="例：yamada@example.com"></label>
-    <label class="need">銘柄<span class="req">必須</span><input id="fBrand" autocomplete="off" required placeholder="例：山崎 12年"></label>
-    <div class="row">
-      <label>開封日<input id="fOpen" type="date"></label>
-      <label>最終来店日<input id="fVisit" type="date"></label>
-    </div>
-    <div class="row">
-      <label>キープ期限<input id="fExp" type="date"></label>
-      <label>置き場所<span class="opt">任意</span><input id="fLoc" list="locs" autocomplete="off" placeholder="例：1F 棚A"></label>
-    </div>
-    <datalist id="locs"></datalist>
-    <p class="hint">キープ期限は、開封日か最終来店日の新しいほうから3か月です。来店するたびに3か月延びます。</p>
-    <label id="phWrap">ボトルの写真<span class="opt">任意</span><input id="fPhoto" type="file" accept="image/*"><img id="prev" class="hide" alt="ボトルの写真"></label>
-    
-    <label>メモ（好み・飲み方・来店の様子など）<span class="opt">任意</span><textarea id="fMemo"></textarea></label>
-    <label><select id="fStatus"><option value="keep">キープ中</option><option value="done">飲み切り・終了</option></select></label>
-    <p id="fErr" role="alert"></p>
-    <p class="hint" style="color:var(--mute)"><span class="req">必須</span> の2つ（お名前・銘柄）だけ入れれば保存できます。ほかはあとから追加できます。</p>
-    <div class="fbtns">
-      <span style="display:flex;gap:10px;flex-wrap:wrap"><button id="del" type="button" class="hide">削除</button><button id="addSame" type="button" class="hide">＋ この方のボトルを追加</button></span>
-      <span style="display:flex;gap:10px;margin-left:auto">
-        <button id="cancel" type="button">やめる</button>
-        <button id="save" type="submit">保存</button>
-      </span>
-    </div>
+<div id="login" hidden>
+  <form id="loginF">
+    <h1>SPEC 使い切りカレンダー</h1>
+    <label>パスワード<input type="password" id="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url"></label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)"><input type="checkbox" id="pwShow" style="width:22px;min-height:22px;height:22px"> 入力した文字を表示する</label>
+    <p id="loginErr"></p>
+    <button class="pri" id="loginBtn">ひらく</button>
   </form>
 </div>
-<div id="toast" class="hide" role="status"></div>
-<style>
-#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:30;padding:16px}
-#loginForm{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:380px}
-#loginForm h2{font-family:Fraunces,"Noto Sans JP",serif;margin:4px 0 14px;font-size:26px}
-#pwErr{color:var(--red);font-size:14px;min-height:1.4em;margin:4px 0}
-</style>
-<div id="login" class="hide"><form id="loginForm"><div class="brand">Bar SPEC · スタッフ用</div><h2>ボトルキープ台帳</h2>
-<label>パスワード<input id="pw" type="password" autocomplete="current-password" required></label><p id="pwErr"></p>
-<button id="loginBtn" class="pbtn" type="submit" style="width:100%">ログイン</button></form></div>
+<div id="cfm" hidden><div><p id="cfmMsg"></p><div class="row"><button id="cfmNo">やめる</button><button class="pri" id="cfmYes">OK</button></div></div></div>
 
 <script>
 {
+const CATS=["ジュース","フード食材","乳製品・生もの","調味料","カクテル副材料","開封済みボトル","その他"];
+const JUICES=["オレンジ","パイナップル","グレープフルーツ","白桃","クランベリー","リンゴ"];
+/* カテゴリごとのよく使う品（タップで品名に入る） */
+const PRESETS={
+  "ジュース":JUICES,
+  "フード食材":["羊羹","ポテトチップ","4種のナッツ","マカダミアナッツ","オリーブ","マグロジャーキー","マヨ柿ピー","燻製極","チーズ鱈","生チョコ","肴チョコ","オレンジピール","マリーチョコ"],
+  "乳製品・生もの":["牛乳"]
+};
+/* 品ごとの保管場所の初期値（なければカテゴリの初期値） */
+const PLACE_OF={"生チョコ":"冷蔵庫","牛乳":"冷蔵庫","オリーブ":"冷蔵庫"};
+const catPlace=c=>c==="開封済みボトル"?"バックバー":c==="フード食材"?"常温":"冷蔵庫";
+const PLACES=["冷蔵庫","冷凍庫","常温","バックバー"];
+const OPEN=[["なし",0],["開封後 1日",1],["開封後 2日",2],["開封後 3日",3],["開封後 5日",5],["開封後 1週間",7],["開封後 2週間",14],["開封後 1ヶ月",30],["開封後 2ヶ月",60],["開封後 3ヶ月",90],["開封後 6ヶ月",180]];
+const WEEK=["日","月","火","水","木","金","土"];
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const parse=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const today=()=>parse(ymd(new Date()));
-const addMonths=(s,n)=>{const d=parse(s);if(!d)return '';const t=new Date(d.getFullYear(),d.getMonth()+Number(n),d.getDate());if(t.getDate()!==d.getDate())t.setDate(0);return ymd(t)};
-const jp=s=>{const d=parse(s);return d?d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():'—'};
-const daysLeft=s=>{const d=parse(s);return d?Math.round((d-today())/864e5):null};
-const state=k=>{if(k.status==='done')return 'done';const n=daysLeft(k.exp);if(n===null)return 'keep';if(n<0)return 'over';if(n<=30)return 'near';return 'keep'};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const todayStr=()=>ymd(new Date());
+const left=s=>Math.round((parse(s)-parse(todayStr()))/86400000);
+/* 目印：3日以内（期限切れ含む）＝赤、10日以内＝黄 */
+const lvl=n=>n<=3?"r":n<=10?"y":"n";
+const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const mdw=s=>{const d=parse(s);return `${d.getMonth()+1}月${d.getDate()}日（${WEEK[d.getDay()]}）`};
+const eff=i=>{if(i.openDays&&i.opened){const d=parse(i.opened);d.setDate(d.getDate()+Number(i.openDays));const o=ymd(d);return o<i.exp?o:i.exp}return i.exp};
+const waiting=i=>i.openDays&&!i.opened;
+const label=i=>i.cat==="ジュース"&&JUICES.includes(i.name)?i.name+"J":i.name;
 
-const KEEP=3;
-let addingCid=null,downloads=null,tplRef=null,picked=new Set(),mailFor=null;
-let db=null,assets=null,col=null,keeps=[],filter='keep',editing=null,photoBlob=null,canWrite=true;
-const BOTTLE='<svg width="34" height="60" viewBox="0 0 34 60" aria-hidden="true"><path d="M13 2h8v12c0 3 9 6 9 16v26a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V30c0-10 9-13 9-16z" fill="none" stroke="#b9ad97" stroke-width="2"/><rect x="8" y="34" width="18" height="12" rx="2" fill="#e2dccf"/></svg>';
+let items=[],editId=null,filter="すべて",cat="",sheetDay="";
+let view=new Date();view.setDate(1);
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)}
+$("fPlace").innerHTML=PLACES.map(c=>`<option>${c}</option>`).join("");
+$("fOpenDays").innerHTML=OPEN.map(([l,n])=>`<option value="${n}">${l}</option>`).join("");
 
-const cidOf=k=>k.cid||k.id;
-const CUST=['name','kana','company','email','card','memo','visit'];
-const badgeOf=k=>{const s=state(k),n=daysLeft(k.exp);return s==='done'?'<span class="badge done">飲み切り・終了</span>':s==='over'?`<span class="badge over">期限切れ ${-n}日</span>`:s==='near'?`<span class="badge near">あと${n}日</span>`:`<span class="badge">期限 ${jp(k.exp)}</span>`};
-const rank={over:0,near:1,keep:2,done:3};
-function groupBy(list){const m=new Map();for(const k of list){const c=cidOf(k);if(!m.has(c))m.set(c,[]);m.get(c).push(k)}return [...m.entries()].map(([cid,b])=>({cid,b,p:[...b].sort((x,y)=>(y.updatedAt||'').localeCompare(x.updatedAt||''))[0]}))}
-function render(){
-  const q=$('q').value.trim().toLowerCase(),loc=$('locF').value,st=$('stF').value;
-  const act=keeps.filter(k=>k.status!=='done');
-  $('nAll').textContent=act.length;
-  $('nNear').textContent=act.filter(k=>state(k)==='near').length;
-  $('nOver').textContent=act.filter(k=>state(k)==='over').length;
-  $('nCust').textContent=new Set(act.map(cidOf)).size;
-  for(const b of document.querySelectorAll('.stat'))b.classList.toggle('on',b.dataset.f===filter);
-  const locs=[...new Set(keeps.map(k=>k.loc).filter(Boolean))].sort();
-  const cur=$('locF').value;
-  $('locF').innerHTML='<option value="">置き場所：すべて</option>'+locs.map(l=>`<option${l===cur?' selected':''}>${esc(l)}</option>`).join('');
-  $('locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
-  const rows=keeps.filter(k=>{
-    const s=state(k);
-    if(st==='keep'&&s==='done')return false;
-    if(st==='done'&&s!=='done')return false;
-    if(filter==='near'&&s!=='near')return false;
-    if(filter==='over'&&s!=='over')return false;
-    if(loc&&k.loc!==loc)return false;
-    if(q&&![k.name,k.kana,k.company,k.brand,k.card,k.email].join(' ').toLowerCase().includes(q))return false;
-    return true});
-  const groups=groupBy(rows);
-  const so=$('sortF').value;
-  for(const g of groups){g.b.sort((x,y)=>rank[state(x)]-rank[state(y)]||(x.exp||'9').localeCompare(y.exp||'9'));g.exp=g.b.find(k=>k.status!=='done')?.exp||'9999';g.done=g.b.every(k=>k.status==='done')}
-  const key=g=>so==='kana'?(g.p.kana||g.p.name||''):so==='co'?(g.p.company||'￿')+(g.p.kana||g.p.name||''):g.exp;
-  groups.sort((a,b)=>a.done-b.done||(so==='visit'?(b.p.visit||'').localeCompare(a.p.visit||''):key(a).localeCompare(key(b),'ja')));
-  $('list').innerHTML=groups.length?groups.map(g=>{
-    const p=g.p,worst=g.b.reduce((w,k)=>rank[state(k)]<rank[w]?state(k):w,'done');
-    const total=keeps.filter(k=>cidOf(k)===g.cid&&k.status!=='done').length;
-    return `<article class="card ${worst}">
-      <div class="top"><div>${p.kana?`<div class="kn">${esc(p.kana)}</div>`:''}<span class="nm">${esc(p.name)} 様</span>${p.card?`<span class="cn">No.${esc(p.card)}</span>`:''}${p.company?`<div class="co">${esc(p.company)}</div>`:''}</div><span class="cnt">キープ ${total}本</span></div>
-      <div class="meta"><span>最終来店 ${jp(p.visit)}</span>${p.email?`<span>${esc(p.email)}</span>`:''}</div>
-      ${p.memo?`<div class="memo">${esc(p.memo)}</div>`:''}
-      <div class="bots">${g.b.map(k=>`<div class="bot ${state(k)}">${k.photoId?`<img class="ph" src="/api/photo?id=${encodeURIComponent(k.photoId)}" alt="" loading="lazy">`:`<div class="ph">${BOTTLE}</div>`}
-        <div><div class="br">${esc(k.brand)}</div><div class="meta"><span>開封 ${jp(k.opened)}</span>${k.loc?`<span>${esc(k.loc)}</span>`:''}</div>${badgeOf(k)}</div>
-        <button type="button" data-e="${esc(k.id)}">${canWrite?'編集':'詳細'}</button></div>`).join('')}</div>
-      ${canWrite?`<div class="acts">${total?`<button type="button" data-v="${esc(g.cid)}">今日来店（全ボトル＋3か月）</button>`:''}<button type="button" data-a="${esc(g.cid)}">＋ ボトルを追加</button></div>`:''}
-    </article>`}).join(''):`<div class="empty">${keeps.length?'条件に合うキープはありません':'まだキープの登録がありません。<br>「＋ 新しいキープ」から登録してください。'}</div>`;
+
+/* ---- Googleスプレッドシートとやりとり ---- */
+let PW="";try{PW=localStorage.getItem("specPw")||""}catch(e){}
+async function api(body){
+  const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({...body,pw:PW})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
 }
-
-function openForm(k){
-  editing=k||null;photoBlob=null;$('fErr').textContent='';$('fName').classList.remove('bad');$('fBrand').classList.remove('bad');
-  addingCid=null;
-  $('fT').textContent=k?'ボトルを編集':'新しいキープ';
-  $('addSame').classList.toggle('hide',!k||!canWrite);
-  const t=ymd(new Date());
-  $('fName').value=k?.name||'';$('fKana').value=k?.kana||'';$('fCo').value=k?.company||'';$('fMail').value=k?.email||'';$('fCard').value=k?.card||'';$('fBrand').value=k?.brand||'';
-  $('fOpen').value=k?.opened||t;
-  $('fExp').value=k?.exp||addMonths(t,KEEP);$('fLoc').value=k?.loc||'';
-  $('fVisit').value=k?.visit||t;$('fMemo').value=k?.memo||'';$('fStatus').value=k?.status||'keep';
-  $('fPhoto').value='';
-  const p=$('prev');if(k?.photoId){p.src='/api/photo?id='+encodeURIComponent(k.photoId);p.classList.remove('hide')}else p.classList.add('hide');
-  
-  const d=$('del');d.classList.toggle('hide',!k||!canWrite);d.classList.remove('armed');d.textContent='削除';
-  $('save').classList.toggle('hide',!canWrite);
-  $('dlg').classList.remove('hide');setTimeout(()=>$('fName').focus(),50);
-}
-function closeForm(){$('dlg').classList.add('hide');editing=null;photoBlob=null}
-
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
-  img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('画像を変換できませんでした')),'image/jpeg',.75)};
-  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('この画像は読み込めませんでした'))};img.src=u})}
-
-function addBottle(cid){
-  const p=groupBy(keeps.filter(k=>cidOf(k)===cid))[0]?.p;if(!p)return;
-  openForm();addingCid=cid;
-  $('fT').textContent=p.name+' 様のボトルを追加';
-  for(const [f,id] of [['name','fName'],['kana','fKana'],['company','fCo'],['email','fMail'],['card','fCard'],['memo','fMemo'],['visit','fVisit']])$(id).value=p[f]||'';
-  $('fVisit').value=ymd(new Date());$('fExp').value=addMonths(ymd(new Date()),KEEP);
-  setTimeout(()=>$('fBrand').focus(),60);
-}
-$('addSame').onclick=()=>{const c=cidOf(editing);closeForm();addBottle(c)};
-async function save(e){
-  e.preventDefault();
-  const name=$('fName').value.trim(),brand=$('fBrand').value.trim();
-  $('fName').classList.toggle('bad',!name);$('fBrand').classList.toggle('bad',!brand);$('fErr').textContent='';
-  if(!name||!brand){$('fErr').textContent=(!name&&!brand?'お名前と銘柄':!name?'お名前':'銘柄')+'を入れてください';(!name?$('fName'):$('fBrand')).focus();return}
-  if(!col){toast('保存先につながっていません');return}
-  const btn=$('save');btn.disabled=true;btn.textContent='保存中…';
-  try{
-    let photoId=editing?.photoId||'';
-    if(photoBlob&&assets){const r=await assets.upload(photoBlob);photoId=r.id}
-    const id=editing?.id||uuid(),cid=editing?cidOf(editing):(addingCid||id);
-    const data={id,cid,name,kana:$('fKana').value.trim(),company:$('fCo').value.trim(),email:$('fMail').value.trim(),tagAt:editing?.tagAt||'',noticeAt:editing?.noticeAt||'',brand,card:$('fCard').value.trim(),opened:$('fOpen').value,exp:$('fExp').value,loc:$('fLoc').value.trim(),visit:$('fVisit').value,memo:$('fMemo').value.trim(),status:$('fStatus').value,photoId,createdAt:editing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
-    await api('keeps',{method:'POST',body:data});
-    for(const o of keeps.filter(x=>cidOf(x)===cid&&x.id!==id)){const ch={};for(const f of CUST)if((o[f]||'')!==(data[f]||''))ch[f]=data[f];if(Object.keys(ch).length)await merge(o.id,ch)}
-    await load();
-    closeForm();toast('保存しました');
-  }catch(err){
-    const msg=err?.code==='auth'?'もう一度ログインしてください':'保存できませんでした：'+(err?.message||'通信を確認してください');$('fErr').textContent=msg+(await diagnose());
-  }finally{btn.disabled=false;btn.textContent='保存'}
-}
-
-$('addBtn').onclick=()=>{if(!col){toast('保存先につながるまでお待ちください');return}openForm()};
-$('cancel').onclick=closeForm;
-$('dlg').onclick=e=>{if(e.target.id==='dlg')closeForm()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').classList.contains('hide'))closeForm()});
-$('form').onsubmit=save;
-$('fOpen').onchange=$('fVisit').onchange=()=>{const a=$('fOpen').value,b=$('fVisit').value,base=a>b?a:b;if(base)$('fExp').value=addMonths(base,KEEP)};
-$('fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photoBlob=await shrink(f);const p=$('prev');p.src=URL.createObjectURL(photoBlob);p.classList.remove('hide')}catch(err){photoBlob=null;toast(err.message)}};
-$('del').onclick=async()=>{const d=$('del');if(!d.classList.contains('armed')){d.classList.add('armed');d.textContent='本当に削除する';return}
-  try{await col.doc(editing.id).delete();closeForm();toast('削除しました')}catch(err){toast('削除できませんでした')}};
-$('q').oninput=render;$('sortF').onchange=render;$('locF').onchange=render;$('stF').onchange=()=>{filter='keep';render()};
-for(const b of document.querySelectorAll('.stat'))b.onclick=()=>{filter=b.dataset.f;$('stF').value='keep';render()};
-$('list').onclick=async e=>{
-  const v=e.target.closest('[data-v]'),ed=e.target.closest('[data-e]'),ad=e.target.closest('[data-a]');
-  if(ed){openForm(keeps.find(k=>k.id===ed.dataset.e));return}
-  if(ad){addBottle(ad.dataset.a);return}
-  if(v){const bs=keeps.filter(x=>cidOf(x)===v.dataset.v&&x.status!=='done');if(!bs.length)return;v.disabled=true;
-    const t=ymd(new Date()),ne=addMonths(t,KEEP);
-    try{for(const k of bs)await merge(k.id,{visit:t,exp:(k.exp||'')>ne?k.exp:ne});
-      for(const k of keeps.filter(x=>cidOf(x)===v.dataset.v&&x.status==='done'))await merge(k.id,{visit:t});
-      await load();toast(bs[0].name+' 様の来店を記録しました（'+bs.length+'本の期限を '+jp(ne)+' まで延長）')}
-    catch(err){v.disabled=false;toast('記録できませんでした')}}
-};
-
-
-const DEF_SUB='【Bar SPEC】ボトルキープ期限のお知らせ';
-const DEF_BODY=`{お名前} 様
-
-いつもBar SPECをご利用いただき、誠にありがとうございます。
-
-お預かりしているボトルのキープ期限についてお知らせいたします。
-
-{ボトル一覧}
-
-ご来店いただくと、その日からキープ期限が3か月延長されます。
-お近くにお越しの際は、ぜひお立ち寄りください。
-スタッフ一同、またのご来店を心よりお待ちしております。
-
-Bar SPEC
-東京都中央区八重洲1丁目
-bar-spec@uspot.jp`;
-let tpl={sub:DEF_SUB,body:DEF_BODY};
-const fill=(t,bs)=>{bs=[].concat(bs);const k=bs[0];
-  const list=bs.map(b=>'　・'+b.brand+'（キープ期限：'+jp(b.exp)+'）').join('\n');
-  return t.replaceAll('{お名前}',k.name||'').replaceAll('{ボトル一覧}',list).replaceAll('{銘柄}',bs.map(b=>b.brand).join('、')).replaceAll('{期限}',jp(k.exp)).replaceAll('{開封日}',jp(k.opened))};
-
-function renderAll(){render();renderTags();renderNotice()}
-function route(){
-  const t=(location.hash||'#ledger').slice(1),v=['ledger','tags','notice'].includes(t)?t:'ledger';
-  for(const x of ['ledger','tags','notice'])$('v'+x).classList.toggle('hide',x!==v);
-  for(const a of document.querySelectorAll('.tabs a'))a.classList.toggle('on',a.dataset.t===v);
-  $('addBtn').classList.toggle('hide',v!=='ledger'||!canWrite);
-  renderAll();
-}
-addEventListener('hashchange',route);
-
-const tagHTML=k=>`<div class="tag"><span class="hole"></span><div class="tb"><b>Bar SPEC</b><span>BOTTLE KEEP</span></div><div class="tk">${esc(k.kana||'')}&nbsp;</div><div class="tn">${esc(k.name)} 様</div><div class="tc">${esc(k.company||'')}&nbsp;</div><div class="tbr">${esc(k.brand)}</div><div class="tf"><span>${k.card?'No.'+esc(k.card):''}</span><span>開封 ${jp(k.opened)}</span><span>期限：最終ご来店から3か月</span></div></div>`;
-function tagRows(){const f=$('tagF').value;return keeps.filter(k=>k.status!=='done'&&(f==='all'||!k.tagAt)).sort((a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,'ja'))}
-function renderTags(){
-  for(const id of [...picked])if(!keeps.some(k=>k.id===id))picked.delete(id);
-  const rows=tagRows();
-  $('tagList').innerHTML=rows.length?rows.map(k=>`<label class="pick"><input type="checkbox" data-p="${esc(k.id)}"${picked.has(k.id)?' checked':''}><span><b>${esc(k.name)} 様</b> ${esc(k.brand)}<br><small>${k.company?esc(k.company)+' · ':''}開封 ${jp(k.opened)}${k.tagAt?' · タグ作成 '+jp(k.tagAt):''}</small></span></label>`).join(''):'<div class="empty">対象のキープはありません</div>';
-  const n=picked.size;if(downloads)$('tagSave').textContent=`タグを保存（${n}枚）`;
-  const first=keeps.find(k=>picked.has(k.id));
-  $('tagPrev').innerHTML=first?tagHTML(first):$('tagPrev').innerHTML;
-  $('tagPrevNote').textContent=first?'見本：選んだお客様の1枚目':'見本（選んだお客様の1枚目がここに出ます）';
-}
-$('tagList').onchange=e=>{const c=e.target.closest('[data-p]');if(!c)return;c.checked?picked.add(c.dataset.p):picked.delete(c.dataset.p);renderTags()};
-$('tagF').onchange=renderTags;
-$('tagAll').onclick=()=>{for(const k of tagRows())picked.add(k.id);renderTags()};
-$('tagNone').onclick=()=>{picked.clear();renderTags()};
-$('tagSave').onclick=async()=>{
-  const list=keeps.filter(k=>picked.has(k.id));if(!list.length){toast('タグを作るお客様を選んでください');return}
-  if(!downloads){toast('この画面ではファイルを保存できません');return}
-  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).find(t=>t.includes('.tag{'));
-  const pages=[];for(let i=0;i<list.length;i+=10)pages.push(`<div class="sheet">${list.slice(i,i+10).map(tagHTML).join('')}</div>`);
-  const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>ボトルタグ</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet"><style>${css}
-@page{size:A4;margin:0}body{margin:0;background:#fff}.sheet{width:210mm;height:297mm;padding:11mm 14mm;display:grid;grid-template-columns:91mm 91mm;grid-auto-rows:55mm;justify-content:center;align-content:start;page-break-after:always;box-sizing:border-box}.sheet:last-child{page-break-after:auto}.tag{box-sizing:border-box;margin:-.15mm}
-.bar{padding:12px;font:14px sans-serif}@media print{.bar{display:none}}</style></head><body><div class="bar">点線で切ってお使いください。<button onclick="print()">印刷する</button></div>${pages.join('')}<script>addEventListener('load',()=>setTimeout(()=>print(),600))<\/script></body></html>`;
-  try{
-    await downloads.save({filename:'ボトルタグ_'+ymd(new Date())+'.html',data:html});
-    toast(list.length+'枚分のタグを保存しました');
-    if(canWrite){const t=ymd(new Date());for(const k of list){try{await col.doc(k.id).update({tagAt:t})}catch(e){}}}
-    picked.clear();renderTags();
-  }catch(err){if(err?.code!=='declined')toast('保存できませんでした：'+(err?.message||''))}
-};
-
-function needNotice(k){const s=state(k);return (s==='over'||s==='near')&&(!k.noticeAt||k.noticeAt<(k.visit||''))}
-function renderNotice(){
-  const f=$('nF').value;
-  const groups=groupBy(keeps.filter(k=>{const s=state(k);return (s==='over'||s==='near')&&(f==='all'||needNotice(k))}));
-  for(const g of groups){g.b.sort((a,b)=>(a.exp||'').localeCompare(b.exp||''));g.exp=g.b[0].exp}
-  groups.sort((a,b)=>(a.exp||'').localeCompare(b.exp||''));
-  $('nList').innerHTML=groups.length?groups.map(g=>{const p=g.p,worst=g.b.some(k=>state(k)==='over')?'over':'near';
-    return `<div class="nrow ${worst}"><div class="top"><span><b>${esc(p.name)} 様</b> ${p.company?'<small>'+esc(p.company)+'</small>':''}</span><span class="cnt">${g.b.length}本</span></div>
-    ${g.b.map(k=>`<div>${esc(k.brand)} ${badgeOf(k)}${k.noticeAt?' <small style="color:var(--mute)">お知らせ済み '+jp(k.noticeAt)+'</small>':''}</div>`).join('')}
-    <div class="em">${p.email?esc(p.email):'メールアドレス未登録'}</div>
-    <div class="acts">${p.email?`<button type="button" data-m="${esc(g.cid)}">文面を作る</button>`:`<button type="button" data-e="${esc(p.id)}">メールを登録</button>`}${canWrite&&p.email?`<button type="button" data-s="${esc(g.cid)}">送った</button>`:''}</div></div>`}).join(''):'<div class="empty">お知らせが必要なキープはありません</div>';
-}
-const noticeBottles=cid=>{const f=$('nF').value;return keeps.filter(k=>cidOf(k)===cid&&(state(k)==='over'||state(k)==='near')&&(f==='all'||needNotice(k))).sort((a,b)=>(a.exp||'').localeCompare(b.exp||''))};
-$('nF').onchange=renderNotice;
-$('nList').onclick=async e=>{
-  const m=e.target.closest('[data-m]'),sd=e.target.closest('[data-s]'),ed=e.target.closest('[data-e]');
-  if(ed){openForm(keeps.find(k=>k.id===ed.dataset.e));return}
-  if(m){const bs=noticeBottles(m.dataset.m);if(!bs.length)return;const k=bs[0];
-    $('mbTitle').textContent=k.name+' 様へのお知らせ';$('mbTo').value=k.email;$('mbSub').value=fill(tpl.sub,bs);$('mbBody').value=fill(tpl.body,bs);
-    $('mbLink').href='mailto:'+encodeURIComponent(k.email)+'?subject='+encodeURIComponent($('mbSub').value)+'&body='+encodeURIComponent($('mbBody').value);
-    $('mailBox').classList.remove('hide');$('mailBox').scrollIntoView({block:'start'});return}
-  if(sd){const bs=noticeBottles(sd.dataset.s);if(!bs.length)return;sd.disabled=true;
-    try{const t=ymd(new Date());for(const k of bs)await merge(k.id,{noticeAt:t});await load();toast(bs[0].name+' 様にお知らせ済みと記録しました')}catch(err){sd.disabled=false;toast('記録できませんでした')}}
-};
-$('mbClose').onclick=()=>$('mailBox').classList.add('hide');
-$('mailBox').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;const el=$(b.dataset.cp);
-  try{await navigator.clipboard.writeText(el.value);toast('コピーしました')}catch(err){el.select();toast('選択しました。長押しでコピーしてください')}};
-$('tSave').onclick=async()=>{if(!tplRef)return;try{await tplRef.set({sub:$('tSub').value,body:$('tBody').value});toast('文面を保存しました（全員の画面で使われます）')}catch(err){toast('保存できませんでした')}};
-$('tReset').onclick=()=>{$('tSub').value=DEF_SUB;$('tBody').value=DEF_BODY;toast('最初の文面に戻しました。「文面を保存」で確定します')};
-$('tSub').value=DEF_SUB;$('tBody').value=DEF_BODY;
-
-$('csvBtn').onclick=async()=>{
-  if(!downloads)return;
-  const cols=[['name','お名前'],['kana','よみがな'],['company','会社名'],['email','メール'],['card','カード番号'],['brand','銘柄'],['opened','開封日'],['exp','キープ期限'],['visit','最終来店日'],['loc','置き場所'],['status','状態'],['memo','メモ'],['tagAt','タグ作成日'],['noticeAt','お知らせ日']];
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='﻿'+cols.map(c=>q(c[1])).join(',')+'\r\n'+keeps.map(k=>cols.map(c=>q(c[0]==='status'?(k.status==='done'?'飲み切り・終了':'キープ中'):k[c[0]])).join(',')).join('\r\n');
-  try{await downloads.save({filename:'ボトルキープ台帳_'+ymd(new Date())+'.csv',data:csv});toast('CSVを保存しました')}catch(err){if(err?.code!=='declined')toast('保存できませんでした')}
-};
-
-/* ---- Vercel API ---- */
-async function api(path,opt={}){
-  const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:opt.body?{'content-type':'application/json'}:{},body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin'});
-  if(r.status===401){showLogin();throw {code:'auth',message:'ログインが必要です'}}
-  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw {code:'http',message:m||('エラー '+r.status)}}
-  return r.status===204?null:r.json();
-}
-const uuid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
-const merge=(id,d)=>api('keeps?merge=1',{method:'POST',body:{...d,id}});
-const docRef=id=>({id,
-  set:d=>api('keeps',{method:'POST',body:d}).then(load),
-  update:d=>api('keeps?merge=1',{method:'POST',body:{...d,id}}).then(load),
-  delete:()=>api('keeps?id='+encodeURIComponent(id),{method:'DELETE'}).then(load)});
-col={doc:id=>docRef(id||uuid())};
-assets={upload:async blob=>{const data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob)});return api('photo',{method:'POST',body:{data}})}};
-downloads={save:async({filename,data})=>{const type=filename.endsWith('.csv')?'text/csv':'text/html';const u=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return {status:'saved'}}};
-tplRef={set:d=>api('settings',{method:'POST',body:d}).then(applyTpl)};
-function applyTpl(d){d=d||{};tpl={sub:d.sub||DEF_SUB,body:d.body||DEF_BODY};if(document.activeElement!==$('tSub')&&document.activeElement!==$('tBody')){$('tSub').value=tpl.sub;$('tBody').value=tpl.body}}
-
-let loading=false;
 async function load(){
-  if(loading)return;loading=true;
-  try{const d=await api('keeps');keeps=d.keeps||[];$('note').textContent='お店と事務所の端末で同じ台帳が見られます。（30秒ごとに最新に更新）';hideLogin();renderAll()}
-  catch(e){if(e.code!=='auth')$('note').textContent='台帳を読み込めませんでした：'+e.message+(await diagnose())}
-  finally{loading=false}
+  const r=await fetch(API_URL+"?action=list&pw="+encodeURIComponent(PW));
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"error");
+  items=j.items.map(i=>({...i,openDays:Number(i.openDays)||0}));
+  setSync("● みんなと共有中（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" 更新）");render();
 }
-async function diagnose(){
-  try{const h=await (await fetch('/api/health',{cache:'no-store'})).json();
-    if(!h.password)return '\n→ Vercelの「Environment Variables」に STAFF_PASSWORD がありません。';
-    if(!h.db&&h.redisCloud)return '\n→ つながっているのが「Upstash」ではない Redis のようです。Storage で「Upstash」を作ってつないでください。';
-    if(!h.db)return '\n→ データベース（Upstash）がつながっていません。Storage で Upstash を作って「Connect」し、zipをもう一度ドラッグしてください。';
-    if(!h.dbOk)return '\n→ データベースに接続できません：'+(h.dbError||'');
-    return '';
-  }catch(e){return '\n→ サーバー（api）が動いていない可能性があります。'}
+let busy=0;
+async function sync(){if(busy)return;try{await load()}catch(e){if(e.message==="pw")showLogin("パスワードが変わったようです");else setSync("通信できませんでした。電波を確認してください",true)}}
+async function put(id,obj){const i=items.findIndex(x=>x.id===id);if(i>=0)items[i]={id,...obj};else items.push({id,...obj});render();busy++;try{await api({action:"put",id,data:obj})}finally{busy--}}
+async function patch(id,obj){const it=items.find(x=>x.id===id);if(it)Object.assign(it,obj);render();busy++;try{await api({action:"patch",id,data:obj})}finally{busy--}}
+async function remove(id){items=items.filter(x=>x.id!==id);render();busy++;try{await api({action:"delete",id})}finally{busy--}}
+function setSync(t,bad){const s=$("sync");s.textContent=t;s.classList.toggle("bad",!!bad)}
+function saveErr(){setSync("保存できませんでした。もう一度お試しください",true);setTimeout(sync,1500)}
+
+/* ---- 表示 ---- */
+const active=()=>items.filter(i=>i.status==="active").sort((a,b)=>eff(a).localeCompare(eff(b)));
+function card(i){
+  const e=eff(i),n=left(e),l=lvl(n);
+  const tag=i.openDays?(i.opened?`<span class="tag op">${md(i.opened)}開封・開封後${i.openDays}日</span>`:`<span class="tag">未開封・開封後${i.openDays}日</span>`):"";
+  const d=n<0?`${-n}日<small>過ぎた</small>`:n===0?`今日<small>まで</small>`:`${n}日<small>あと</small>`;
+  return `<div class="item ${l}"><div class="days">${d}</div>
+  <div><div class="nm">${esc(label(i))}${i.qty?` <span class="meta">${esc(i.qty)}</span>`:""}${tag}</div>
+  <div class="meta">${md(e)}まで${e!==i.exp?`（ラベル ${md(i.exp)}）`:""}・${esc(i.cat)}・${esc(i.place)}${i.by?`・${esc(i.by)}`:""}</div>
+  ${i.memo?`<div class="meta">${esc(i.memo)}</div>`:""}</div>
+  <div class="acts">${waiting(i)?`<button class="open" data-a="open" data-id="${esc(i.id)}">開封した</button>`:""}<button class="use" data-a="used" data-id="${esc(i.id)}">使い切り</button><button class="waste" data-a="wasted" data-id="${esc(i.id)}">廃棄</button><button data-a="edit" data-id="${esc(i.id)}">編集</button></div></div>`;
 }
-function showLogin(){$('login').classList.remove('hide');setTimeout(()=>$('pw').focus(),50)}
-function hideLogin(){$('login').classList.add('hide')}
-$('loginForm').onsubmit=async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;
-  try{await api('login',{method:'POST',body:{password:$('pw').value}});$('pw').value='';$('pwErr').textContent='';await load();api('settings').then(applyTpl).catch(()=>{})}
-  catch(err){$('pwErr').textContent=err.code==='auth'?'パスワードが違います':err.message}finally{b.disabled=false}};
-$('logout').onclick=async()=>{try{await fetch('/api/login',{method:'DELETE'})}catch(e){}keeps=[];renderAll();showLogin()};
+function render(){
+  const a=active();
+  renderCal(a);
+  const soon=a.filter(i=>left(eff(i))<=10);
+  $("cX").textContent=soon.filter(i=>left(eff(i))<0).length;
+  $("cR").textContent=soon.filter(i=>{const n=left(eff(i));return n>=0&&n<=3}).length;
+  $("cY").textContent=soon.filter(i=>left(eff(i))>=4).length;
+  $("soon").innerHTML=soon.length?soon.map(card).join(""):`<div class="empty">${a.length?"10日以内に期限のものはありません。":"まだ何も登録されていません。カレンダーの日付をタップして登録してください。"}</div>`;
+  const cats=["すべて",...CATS];
+  $("filters").innerHTML=cats.map(c=>`<button type="button" data-f="${c}" aria-pressed="${c===filter}">${c}</button>`).join("");
+  const fl=filter==="すべて"?a:a.filter(i=>i.cat===filter);
+  $("allList").innerHTML=fl.length?fl.map(card).join(""):`<div class="empty">該当するものはありません</div>`;
+  renderRec();
+  if(!$("sheet").hidden){if(sheetDay)renderDayItems();if(cat)renderPicks()}
+}
+function renderCal(a){
+  const y=view.getFullYear(),m=view.getMonth();
+  $("mTitle").textContent=`${y}年${m+1}月`;
+  const start=new Date(y,m,1);start.setDate(1-start.getDay());
+  const byDay={};a.forEach(i=>{const e=eff(i);(byDay[e]=byDay[e]||[]).push(i)});
+  const t=todayStr();
+  let h=WEEK.map((d,k)=>`<div class="dow${k===0?" su":k===6?" sa":""}">${d}</div>`).join("");
+  const cells=Math.ceil((new Date(y,m+1,0).getDate()+new Date(y,m,1).getDay())/7)*7;
+  for(let k=0;k<cells;k++){
+    const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
+    const list=byDay[s]||[];const l=lvl(left(s));
+    const chips=list.slice(0,3).map(i=>`<span class="chip ${l}">${esc(i.name)}</span>`).join("");
+    const more=list.length>3?`<span class="more">他${list.length-3}</span>`:"";
+    h+=`<button type="button" class="day${d.getMonth()!==m?" out":""}${s<t?" past":""}${s===t?" today":""}" data-day="${s}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${list.length}件">
+    <span class="d">${d.getDate()}</span>${chips}${more}</button>`;
+  }
+  $("grid").innerHTML=h;
+}
+function renderRec(){
+  const ym=todayStr().slice(0,7);
+  const isDone=i=>i.status==="used"||i.status==="wasted";
+  const done=items.filter(i=>isDone(i)&&(i.closed||"").slice(0,7)===ym);
+  const u=done.filter(i=>i.status==="used").length,w=done.filter(i=>i.status==="wasted").length,tot=u+w;
+  $("lossRate").textContent=tot?Math.round(w/tot*100)+"%":"—";
+  const mx=Math.max(u,w,1);
+  $("recBars").innerHTML=[["使い切り",u,"var(--ok)"],["廃棄",w,"var(--red)"]].map(([l,n,c])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${n/mx*100}%;background:${c}"></div></div><span>${n}件</span></div>`).join("");
+  const recent=items.filter(isDone).sort((a,b)=>(b.closed||"").localeCompare(a.closed||"")).slice(0,12);
+  $("hist").innerHTML=recent.map(i=>`<div><span>${esc(i.closed?md(i.closed):"")} ${esc(label(i))}</span><span style="color:${i.status==="used"?"var(--ok)":"var(--red)"}">${i.status==="used"?"使い切り":"廃棄"} <button type="button" data-a="undo" data-id="${esc(i.id)}" style="min-height:34px;font-size:12px;padding:0 8px;margin-left:6px">戻す</button></span></div>`).join("");
+}
 
-route();
-load();api('settings').then(applyTpl).catch(()=>{});
-setInterval(()=>{if(!document.hidden&&$('dlg').classList.contains('hide'))load()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+/* ---- 入力シート ---- */
+/* みんなで追加したボタン（スプレッドシートに status="preset" の行として保存） */
+const mine=c=>items.filter(i=>i.status==="preset"&&i.cat===c);
+let tidy=false;
+function renderPicks(){
+  const c=cat,base=PRESETS[c]||[];
+  const extra=mine(c).filter(i=>!base.includes(i.name));
+  $("pJuice").innerHTML=base.map(j=>`<button type="button" data-j="${esc(j)}" aria-pressed="false">${esc(j)}</button>`).join("")
+    +extra.map(i=>`<button type="button" class="mine" data-j="${esc(i.name)}" data-pid="${esc(i.id)}" aria-pressed="false">${esc(i.name)}</button>`).join("");
+  const n=base.length+extra.length;
+  $("juiceBox").hidden=!n;
+  $("pJuice").classList.toggle("tidy",tidy);
+  $("pickLbl").textContent=tidy?"✕の付いたボタンをタップすると消せます（点線のボタンがみんなで追加した物）":c==="ジュース"?"② ジュースの種類をタップ":"② 品名をタップ";
+  $("nameLbl").textContent=n?"品名（ボタンにない物はここに入力）":"② 品名";
+  $("addBox").hidden=!c;
+  $("tidy").hidden=!extra.length;$("tidy").setAttribute("aria-pressed",String(tidy));$("tidy").textContent=tidy?"整理をおわる":"ボタンを整理";
+  markJuice();
+}
+function setCat(c){
+  cat=c;tidy=false;
+  $("pCat").innerHTML=CATS.map(x=>`<button type="button" data-c="${x}" aria-pressed="${x===c}">${x}</button>`).join("");
+  renderPicks();
+  if(c&&!editId){$("fPlace").value=catPlace(c)}
+  $("fErr").textContent="";
+}
+function markJuice(){for(const b of $("pJuice").children)b.setAttribute("aria-pressed",String(b.dataset.j===$("fName").value.trim()))}
+function renderDayItems(){
+  const list=active().filter(i=>eff(i)===sheetDay);
+  $("dayItems").innerHTML=list.length?`<div class="lbl" style="margin-top:0">この日が期限のもの（${list.length}件）</div>`+list.map(card).join(""):"";
+  $("dayDiv").hidden=!list.length;
+}
+function openSheet(day,it){
+  editId=it?it.id:null;
+  sheetDay=it?"":day;
+  $("f").reset();$("fErr").textContent="";
+  try{$("fBy").value=localStorage.getItem("specBy")||""}catch(e){}
+  if(it){
+    $("sTitle").textContent="編集する";
+    $("fName").value=it.name;$("fExp").value=it.exp;$("fPlace").value=it.place;$("fQty").value=it.qty||"";$("fMemo").value=it.memo||"";$("fBy").value=it.by||"";$("fOpenDays").value=String(it.openDays||0);$("fOpened").value=it.opened||"";
+    setCat(it.cat);$("fSubmit").textContent="更新する";$("fDelete").hidden=false;
+    $("dayItems").innerHTML="";$("dayDiv").hidden=true;
+  }else{
+    $("sTitle").textContent=mdw(day);
+    $("fExp").value=day;setCat("");$("fSubmit").textContent="登録する";$("fDelete").hidden=true;
+    renderDayItems();
+  }
+  $("sheet").hidden=false;document.body.style.overflow="hidden";
+}
+function closeSheet(){$("sheet").hidden=true;document.body.style.overflow="";editId=null;sheetDay=""}
+$("sClose").onclick=closeSheet;
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+$("fab").onclick=()=>openSheet(todayStr());
+$("pCat").addEventListener("click",e=>{const c=e.target.closest("button")?.dataset.c;if(c)setCat(c)});
+$("pJuice").addEventListener("click",async e=>{const btn=e.target.closest("button");if(!btn)return;
+  if(tidy){
+    if(!btn.dataset.pid){$("fErr").textContent="最初から入っているボタンは消せません";return}
+    if(!(await ask(`「${btn.dataset.j}」のボタンを消しますか？（登録済みの品はそのまま残ります）`)))return;
+    try{await remove(btn.dataset.pid)}catch(err){saveErr()}
+    if(!mine(cat).length)tidy=false;renderPicks();return}
+  const j=btn.dataset.j;if(j){$("fName").value=j;if(!editId)$("fPlace").value=PLACE_OF[j]||mine(cat).find(i=>i.name===j)?.place||catPlace(cat);markJuice();$("fErr").textContent=""}});
+$("fName").addEventListener("input",()=>{markJuice();$("fErr").textContent=""});
+$("tidy").onclick=()=>{tidy=!tidy;$("fErr").textContent="";renderPicks()};
+$("addPreset").onclick=async()=>{
+  const name=$("fName").value.trim();
+  if(!cat){$("fErr").textContent="先にカテゴリを選んでください";return}
+  if(!name){$("fErr").textContent="追加したい品名を入力してから押してください（例：チーズ盛合せ）";return}
+  if((PRESETS[cat]||[]).includes(name)||mine(cat).some(i=>i.name===name)){$("fErr").textContent="そのボタンはもうあります";markJuice();return}
+  const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const obj={name,exp:"",cat,place:$("fPlace").value,qty:"",memo:"",by:$("fBy").value.trim(),openDays:0,opened:"",status:"preset",created:new Date().toISOString(),closed:""};
+  try{await put(id,obj);$("fErr").textContent="";renderPicks()}catch(err){saveErr()}
+};
 
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("fName").value.trim(),exp=$("fExp").value;
+  if(!cat){$("fErr").textContent="先にカテゴリを選んでください";return}
+  if(!name){$("fErr").textContent=cat==="ジュース"?"ジュースの種類を選んでください":"品名を入力してください";return}
+  if(!exp){$("fErr").textContent="期限日を入れてください";return}
+  const by=$("fBy").value.trim();try{localStorage.setItem("specBy",by)}catch(e){}
+  const old=editId?items.find(x=>x.id===editId):null;
+  const openDays=Number($("fOpenDays").value)||0;
+  const obj={name,exp,cat,place:$("fPlace").value,qty:$("fQty").value.trim(),memo:$("fMemo").value.trim(),by,openDays,opened:openDays?$("fOpened").value:"",status:old?.status||"active",created:old?.created||new Date().toISOString(),closed:old?.closed||""};
+  const id=editId||("i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const keepDay=!editId?sheetDay:"";
+  if(editId){closeSheet()}else{$("fName").value="";$("fQty").value="";$("fMemo").value="";markJuice()}
+  try{await put(id,obj)}catch(err){saveErr()}
+  if(keepDay&&!$("sheet").hidden){$("fErr").textContent="";$("fName").focus()}
+});
+$("fDelete").onclick=async()=>{
+  const it=items.find(x=>x.id===editId);if(!it)return;
+  if(!(await ask(`「${label(it)}」を削除しますか？（間違えて登録した時用です。記録にも残りません）`)))return;
+  const id=editId;closeSheet();
+  try{await remove(id)}catch(err){saveErr()}
+};
+
+/* ---- 確認ダイアログ ---- */
+function ask(msg){return new Promise(r=>{$("cfmMsg").textContent=msg;$("cfm").hidden=false;
+  const done=v=>{$("cfm").hidden=true;$("cfmYes").onclick=$("cfmNo").onclick=null;r(v)};
+  $("cfmYes").onclick=()=>done(true);$("cfmNo").onclick=()=>done(false)})}
+
+/* ---- ボタン操作 ---- */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){filter=b.dataset.f;render();return}
+  if(b.dataset.day){openSheet(b.dataset.day);return}
+  const id=b.dataset.id,a=b.dataset.a;if(!a||!id)return;
+  const it=items.find(x=>x.id===id);if(!it)return;
+  try{
+    if(a==="used"||a==="wasted"){
+      if(a==="wasted"&&!(await ask(`「${label(it)}」を廃棄として記録しますか？`)))return;
+      await patch(id,{status:a,closed:todayStr()});
+    }else if(a==="undo"){await patch(id,{status:"active",closed:""})}
+    else if(a==="open"){await patch(id,{opened:todayStr()})}
+    else if(a==="edit"){openSheet("",it)}
+  }catch(err){saveErr()}
+});
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$("thisM").onclick=()=>{view=new Date();view.setDate(1);render()};
+
+/* ---- ログイン・接続 ---- */
+$("pwShow").onchange=()=>{$("pw").type=$("pwShow").checked?"text":"password"};
+function showLogin(msg){$("login").hidden=false;$("loginErr").textContent=msg||"";$("pw").value="";$("pw").focus()}
+$("loginF").addEventListener("submit",async e=>{
+  e.preventDefault();PW=$("pw").value.normalize("NFKC").replace(/\s/g,"");
+  if(!PW){$("loginErr").textContent="パスワードを入力してください";return}
+  $("loginBtn").disabled=true;$("loginErr").textContent="確認中…";
+  try{await load();try{localStorage.setItem("specPw",PW)}catch(e){}$("login").hidden=true}
+  catch(err){$("loginErr").textContent=err.message==="pw"?"パスワードが違います":"通信できませんでした。電波を確認してください"}
+  $("loginBtn").disabled=false;
+});
+render();
+if(!API_URL){setSync("API_URL が未設定です",true)}
+else if(!PW){showLogin()}
+else{sync()}
+setInterval(()=>{if(API_URL&&PW&&$("login").hidden&&!document.hidden&&$("sheet").hidden)sync()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&API_URL&&PW&&$("login").hidden)sync()});
 }
 </script>
 </body>
